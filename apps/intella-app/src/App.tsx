@@ -4,8 +4,8 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, Outlet, Navigate } from "react-router-dom";
 import Index from "./pages/Index";
-import Tasks from "./pages/Tasks";
-import Task from "./pages/Task";
+import Chats from "./pages/Chats";
+import Chat from "./pages/Chat";
 import Search from "./pages/Search";
 import Settings from "./pages/Settings";
 import Auth from "./pages/Auth";
@@ -48,8 +48,8 @@ const App = () => (
             <Route path="/auth/callback" element={<AuthCallback />} />
             <Route element={<PrivateRoutes />}>
               <Route path="/" element={<Index />} />
-              <Route path="/tasks" element={<Tasks />} />
-              <Route path="/task/:id" element={<Task />} />
+              <Route path="/chats" element={<Chats />} />
+              <Route path="/chat/:id" element={<Chat />} />
               <Route path="/search" element={<Search />} />
               <Route path="/settings" element={<Settings />} />
               <Route path="*" element={<NotFound />} />
