@@ -1,0 +1,19 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "outDir": "./dist",
+    "rootDir": "../..",
+    "moduleResolution": "node",
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "types": ["node"],
+    "lib": ["ES2020"],
+    "baseUrl": "../..",
+    "paths": {
+      "@intella/sdk": ["./src/index.ts"]
+    }
+  },
+  "include": ["*.ts", "../../src/**/*.ts"],
+  "exclude": ["node_modules", "dist"]
+}
+

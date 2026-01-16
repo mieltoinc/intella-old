@@ -8,5 +8,6 @@ export interface AuthContextType {
     signInWithOAuth: (provider: Provider) => Promise<void>;
     checkAuthStatus: () => Promise<Session>;
     signOut: () => Promise<void>;
+    updateProfile: (metadata: Record<string, any>) => Promise<void>;
     loading: boolean;
 }

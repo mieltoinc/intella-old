@@ -10,7 +10,16 @@ export default defineConfig(({ mode }) => ({
   server: {
     host: "::",
     port: (process.env.PORT as unknown as number) || 8080,
+    cors: false,
+    proxy: {
+      "/api": {
+        target: "http://localhost:3001",
+        changeOrigin: true,
+        secure: false,
+      },
+    },
   },
+  
   plugins: [
     react(),
     mode === "development" && componentTagger(),

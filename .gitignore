@@ -28,6 +28,8 @@ pnpm-debug.log*
 lerna-debug.log*
 .pnpm-debug.log*
 
+.pnpm-store
+
 # Local env files
 .env
 .env*.local
@@ -101,3 +103,5 @@ temp/
 /apps/intella-app/.git
 
 apps/intella-app/.env
+
+msc.txt

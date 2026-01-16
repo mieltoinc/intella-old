@@ -1,0 +1,66 @@
+{
+  "name": "@intella/sdk",
+  "version": "0.0.2",
+  "description": "Agent orchestrator SDK for managing tasks across multiple AI agents using AI SDK v6",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": "./dist/index.js",
+      "types": "./dist/index.d.ts"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc --watch",
+    "prepublishOnly": "pnpm run build",
+    "clean": "rm -rf dist",
+    "example:basic": "tsx examples/claude-code/basic-usage.ts",
+    "example:streaming": "tsx examples/claude-code/streaming.ts",
+    "example:orchestration": "tsx examples/claude-code/orchestration.ts",
+    "example:model-comparison": "tsx examples/claude-code/model-comparison.ts",
+    "example:integrated-task": "tsx examples/integrated-task/integrated-usage.ts",
+    "example:simple-example": "tsx examples/integrated-task/simple-example.ts",
+    "example:sandbox": "tsx examples/sandbox/basic-usage.ts",
+    "example:e2b-template": "tsx examples/e2b-template/use-template.ts",
+    "example:e2b-cli-agent": "tsx examples/e2b-cli-agent/agent-execution.ts",
+    "template:build:dev": "tsx templates/e2b-intella/build.dev.ts",
+    "template:build:prod": "tsx templates/e2b-intella/build.prod.ts"
+  },
+  "keywords": [
+    "ai",
+    "sdk",
+    "agent",
+    "orchestrator",
+    "ai-sdk"
+  ],
+  "author": "hi@mielto.com",
+  "license": "ISC",
+  "dependencies": {
+    "@daytonaio/sdk": "^0.129.0",
+    "@e2b/code-interpreter": "^2.3.3",
+    "agentfs-sdk": "^0.5.0",
+    "ai": "^6.0.0",
+    "ai-sdk-provider-claude-code": "^3.1.0",
+    "ai-sdk-provider-codex-cli": "^1.0.4",
+    "ai-sdk-provider-opencode-sdk": "^1.0.0",
+    "dotenv": "^17.2.3",
+    "e2b": "^2.9.0",
+    "modal": "^0.6.0",
+    "ts-node": "^10.9.2",
+    "tsx": "^4.21.0",
+    "zod": "^3.25.76"
+  },
+  "peerDependencies": {
+    "@ai-sdk/openai": "*"
+  },
+  "devDependencies": {
+    "@types/node": "^22.19.3",
+    "typescript": "^5.8.3",
+    "@types/bun": "latest"
+  }
+}

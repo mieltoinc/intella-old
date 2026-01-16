@@ -1,5 +1,7 @@
 import { ReactNode } from 'react';
 import { AuthProvider } from '@/contexts/AuthContext';
+import { AgentProvider } from '@/contexts/AgentContext';
+import { ChatProvider } from '@/contexts/ChatContext';
 
 interface AppProvidersProps {
     children: ReactNode;
@@ -8,7 +10,11 @@ interface AppProvidersProps {
 export const AppProviders = ({ children }: AppProvidersProps) => {
     return (
         <AuthProvider>
-            {children}
+            <AgentProvider>
+                <ChatProvider>
+                    {children}
+                </ChatProvider>
+            </AgentProvider>
         </AuthProvider>
     );
 };

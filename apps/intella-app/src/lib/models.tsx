@@ -1,0 +1,331 @@
+import {
+  Sparkles,
+  Eye,
+  Brain,
+  Zap,
+  Image,
+  FileText,
+} from "lucide-react";
+
+export type ModelCapability = "fast" | "vision" | "reasoning" | "image" | "pdf";
+
+export interface AIModel {
+  id: string;
+  name: string;
+  provider: string;
+  icon: React.ReactNode;
+  capabilities: ModelCapability[];
+  isPro?: boolean;
+}
+
+export const capabilityIcons: Record<ModelCapability, { icon: React.ReactNode; label: string; color: string }> = {
+  fast: { icon: <Zap className="w-3.5 h-3.5" />, label: "Fast", color: "text-yellow-500" },
+  vision: { icon: <Eye className="w-3.5 h-3.5" />, label: "Vision", color: "text-emerald-500" },
+  reasoning: { icon: <Brain className="w-3.5 h-3.5" />, label: "Reasoning", color: "text-purple-500" },
+  image: { icon: <Image className="w-3.5 h-3.5" />, label: "Image Gen", color: "text-pink-500" },
+  pdf: { icon: <FileText className="w-3.5 h-3.5" />, label: "PDF", color: "text-blue-500" },
+};
+
+export const models: AIModel[] = [
+  // Google models
+  {
+    id: "gemini-2.5-pro",
+    name: "Gemini 2.5 Pro",
+    provider: "Google",
+    icon: <Sparkles className="w-4 h-4 text-pink-400" />,
+    capabilities: ["vision", "reasoning", "pdf"],
+    isPro: true,
+  },
+  {
+    id: "gemini-2.5-flash",
+    name: "Gemini 2.5 Flash",
+    provider: "Google",
+    icon: <Sparkles className="w-4 h-4 text-pink-400" />,
+    capabilities: ["fast", "vision"],
+  },
+  {
+    id: "gemini-2.0-flash",
+    name: "Gemini 2.0 Flash",
+    provider: "Google",
+    icon: <Sparkles className="w-4 h-4 text-pink-400" />,
+    capabilities: ["fast", "vision"],
+  },
+  {
+    id: "gemini-flash",
+    name: "Gemini 3 Flash",
+    provider: "Google",
+    icon: <Sparkles className="w-4 h-4 text-pink-400" />,
+    capabilities: ["fast", "vision"],
+  },
+  {
+    id: "gemini-pro",
+    name: "Gemini 3 Pro",
+    provider: "Google",
+    icon: <Sparkles className="w-4 h-4 text-pink-400" />,
+    capabilities: ["vision", "reasoning", "pdf"],
+    isPro: true,
+  },
+  {
+    id: "nano-banana",
+    name: "Nano Banana Pro",
+    provider: "Google",
+    icon: <Sparkles className="w-4 h-4 text-pink-400" />,
+    capabilities: ["vision", "image"],
+    isPro: true,
+  },
+  // Anthropic models
+  {
+    id: "claude-opus-4-5",
+    name: "Claude Opus 4.5",
+    provider: "Anthropic",
+    icon: <span className="text-orange-400 font-bold text-xs">A\</span>,
+    capabilities: ["vision", "reasoning", "pdf"],
+    isPro: true,
+  },
+  {
+    id: "claude-opus-4-1",
+    name: "Claude Opus 4.1",
+    provider: "Anthropic",
+    icon: <span className="text-orange-400 font-bold text-xs">A\</span>,
+    capabilities: ["vision", "reasoning", "pdf"],
+    isPro: true,
+  },
+  {
+    id: "claude-opus-4-20250514",
+    name: "Claude Opus 4.0",
+    provider: "Anthropic",
+    icon: <span className="text-orange-400 font-bold text-xs">A\</span>,
+    capabilities: ["vision", "reasoning", "pdf"],
+    isPro: true,
+  },
+  {
+    id: "claude-sonnet-4-5-20250929",
+    name: "Claude Sonnet 4.5",
+    provider: "Anthropic",
+    icon: <span className="text-orange-400 font-bold text-xs">A\</span>,
+    capabilities: ["vision", "reasoning"],
+    isPro: true,
+  },
+  {
+    id: "claude-sonnet-4-20250514",
+    name: "Claude Sonnet 4.0",
+    provider: "Anthropic",
+    icon: <span className="text-orange-400 font-bold text-xs">A\</span>,
+    capabilities: ["vision", "reasoning"],
+    isPro: true,
+  },
+  {
+    id: "claude-haiku-4-5",
+    name: "Claude Haiku 4.5",
+    provider: "Anthropic",
+    icon: <span className="text-orange-400 font-bold text-xs">A\</span>,
+    capabilities: ["fast", "vision"],
+  },
+  {
+    id: "claude-3-7-sonnet",
+    name: "Claude 3.7 Sonnet",
+    provider: "Anthropic",
+    icon: <span className="text-orange-400 font-bold text-xs">A\</span>,
+    capabilities: ["vision", "reasoning"],
+    isPro: true,
+  },
+  {
+    id: "claude-3-5-sonnet",
+    name: "Claude 3.5 Sonnet",
+    provider: "Anthropic",
+    icon: <span className="text-orange-400 font-bold text-xs">A\</span>,
+    capabilities: ["vision", "reasoning"],
+    isPro: true,
+  },
+  {
+    id: "claude-3-5-haiku-20241022",
+    name: "Claude 3.5 Haiku",
+    provider: "Anthropic",
+    icon: <span className="text-orange-400 font-bold text-xs">A\</span>,
+    capabilities: ["fast", "vision"],
+  },
+  {
+    id: "claude-3-opus",
+    name: "Claude 3 Opus",
+    provider: "Anthropic",
+    icon: <span className="text-orange-400 font-bold text-xs">A\</span>,
+    capabilities: ["vision", "reasoning", "pdf"],
+    isPro: true,
+  },
+  {
+    id: "claude-3-sonnet",
+    name: "Claude 3 Sonnet",
+    provider: "Anthropic",
+    icon: <span className="text-orange-400 font-bold text-xs">A\</span>,
+    capabilities: ["vision", "reasoning"],
+    isPro: true,
+  },
+  {
+    id: "claude-3-haiku",
+    name: "Claude 3 Haiku",
+    provider: "Anthropic",
+    icon: <span className="text-orange-400 font-bold text-xs">A\</span>,
+    capabilities: ["fast", "vision"],
+  },
+  // OpenAI models
+  {
+    id: "gpt-5.2",
+    name: "GPT-5.2",
+    provider: "OpenAI",
+    icon: <span className="text-green-400 text-xs">◎</span>,
+    capabilities: ["vision", "reasoning"],
+  },
+  {
+    id: "gpt-5.2-instant",
+    name: "GPT-5.2 Instant",
+    provider: "OpenAI",
+    icon: <span className="text-green-400 text-xs">◎</span>,
+    capabilities: ["fast", "vision"],
+  },
+  {
+    id: "gpt-5",
+    name: "GPT-5",
+    provider: "OpenAI",
+    icon: <span className="text-green-400 text-xs">◎</span>,
+    capabilities: ["vision", "reasoning"],
+  },
+  {
+    id: "gpt-5-pro",
+    name: "GPT-5 pro",
+    provider: "OpenAI",
+    icon: <span className="text-green-400 text-xs">◎</span>,
+    capabilities: ["vision", "reasoning"],
+    isPro: true,
+  },
+  {
+    id: "gpt-5-mini",
+    name: "GPT-5 mini",
+    provider: "OpenAI",
+    icon: <span className="text-green-400 text-xs">◎</span>,
+    capabilities: ["fast", "vision"],
+  },
+  {
+    id: "gpt-4o",
+    name: "GPT-4o",
+    provider: "OpenAI",
+    icon: <span className="text-green-400 text-xs">◎</span>,
+    capabilities: ["vision"],
+  },
+  {
+    id: "gpt-4o-mini",
+    name: "GPT-4o mini",
+    provider: "OpenAI",
+    icon: <span className="text-green-400 text-xs">◎</span>,
+    capabilities: ["fast", "vision"],
+  },
+  {
+    id: "gpt-4.1",
+    name: "GPT-4.1",
+    provider: "OpenAI",
+    icon: <span className="text-green-400 text-xs">◎</span>,
+    capabilities: ["vision", "reasoning"],
+  },
+  {
+    id: "gpt-4.1-mini",
+    name: "GPT-4.1 mini",
+    provider: "OpenAI",
+    icon: <span className="text-green-400 text-xs">◎</span>,
+    capabilities: ["fast", "vision"],
+  },
+  {
+    id: "gpt-4.1-nano",
+    name: "GPT-4.1 nano",
+    provider: "OpenAI",
+    icon: <span className="text-green-400 text-xs">◎</span>,
+    capabilities: ["fast"],
+  },
+  {
+    id: "gpt-4-turbo",
+    name: "GPT-4 turbo",
+    provider: "OpenAI",
+    icon: <span className="text-green-400 text-xs">◎</span>,
+    capabilities: ["vision"],
+  },
+  {
+    id: "gpt-4",
+    name: "GPT-4",
+    provider: "OpenAI",
+    icon: <span className="text-green-400 text-xs">◎</span>,
+    capabilities: ["vision", "reasoning"],
+  },
+  {
+    id: "gpt-3.5-turbo",
+    name: "GPT-3.5 Turbo",
+    provider: "OpenAI",
+    icon: <span className="text-green-400 text-xs">◎</span>,
+    capabilities: ["fast", "vision"],
+  },
+  {
+    id: "o4-mini",
+    name: "o4-mini",
+    provider: "OpenAI",
+    icon: <span className="text-green-400 text-xs">◎</span>,
+    capabilities: ["fast", "reasoning"],
+  },
+  {
+    id: "o3",
+    name: "o3",
+    provider: "OpenAI",
+    icon: <span className="text-green-400 text-xs">◎</span>,
+    capabilities: ["reasoning"],
+  },
+  {
+    id: "o3-pro",
+    name: "o3-pro",
+    provider: "OpenAI",
+    icon: <span className="text-green-400 text-xs">◎</span>,
+    capabilities: ["reasoning"],
+    isPro: true,
+  },
+  {
+    id: "o3-mini",
+    name: "o3-mini",
+    provider: "OpenAI",
+    icon: <span className="text-green-400 text-xs">◎</span>,
+    capabilities: ["fast", "reasoning"],
+  },
+  {
+    id: "o1",
+    name: "o1",
+    provider: "OpenAI",
+    icon: <span className="text-green-400 text-xs">◎</span>,
+    capabilities: ["reasoning"],
+  },
+  {
+    id: "o1-mini",
+    name: "o1-mini",
+    provider: "OpenAI",
+    icon: <span className="text-green-400 text-xs">◎</span>,
+    capabilities: ["fast", "reasoning"],
+  },
+  {
+    id: "o1-pro",
+    name: "o1-pro",
+    provider: "OpenAI",
+    icon: <span className="text-green-400 text-xs">◎</span>,
+    capabilities: ["reasoning"],
+    isPro: true,
+  },
+  {
+    id: "gpt-oss-20b",
+    name: "gpt-oss-20b",
+    provider: "OpenAI",
+    icon: <span className="text-green-400 text-xs">◎</span>,
+    capabilities: [],
+  },
+  {
+    id: "gpt-oss-120b",
+    name: "gpt-oss-120b",
+    provider: "OpenAI",
+    icon: <span className="text-green-400 text-xs">◎</span>,
+    capabilities: [],
+  },
+];
+
+export const providerOrder = ["Google", "Anthropic", "OpenAI"];
+

@@ -48,8 +48,10 @@ const App = () => (
             <Route path="/auth/callback" element={<AuthCallback />} />
             <Route element={<PrivateRoutes />}>
               <Route path="/" element={<Index />} />
+              <Route path="/new" element={<Index />} />
+              <Route path="/chats/new" element={<Index />} />
               <Route path="/chats" element={<Chats />} />
-              <Route path="/chat/:id" element={<Chat />} />
+              <Route path="/chats/:id" element={<Chat />} />
               <Route path="/search" element={<Search />} />
               <Route path="/settings" element={<Settings />} />
               <Route path="*" element={<NotFound />} />

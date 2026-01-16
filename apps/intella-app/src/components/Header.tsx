@@ -9,19 +9,36 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { useAuth } from "@/hooks/useAuth";
+import { useAgent } from "@/contexts/AgentContext";
+import { useChat } from "@/contexts/ChatContext";
 
 const Header = () => {
-
   const { user } = useAuth();
+  const { availableAgents, isAgentConfigured } = useAgent();
+  const { setSelectedAgent, selectedAgentId } = useChat();
+
+  const handleAgentChange = (agentId: string) => {
+    setSelectedAgent(agentId);
+  };
+
   return (
     <header className="flex items-center justify-between px-6 py-3 border-b border-border bg-background/50 backdrop-blur-sm">
-      {/* Version Selector */}
-      <Select defaultValue="1.0">
+      {/* Agent Selector */}
+      <Select value={selectedAgentId} onValueChange={handleAgentChange}>
         <SelectTrigger className="w-[140px] h-9 px-3 rounded-lg border-border hover:bg-secondary transition-colors">
-          <SelectValue placeholder="Select version" />
+          <SelectValue placeholder="Select agent" />
         </SelectTrigger>
         <SelectContent>
-          <SelectItem value="1.0">Intella 1.0</SelectItem>
+          {availableAgents.map((agent) => (
+            <SelectItem
+              key={agent.id}
+              value={agent.id}
+              disabled={!isAgentConfigured(agent.id)}
+            >
+              {agent.name}
+              {!isAgentConfigured(agent.id) && " (Not configured)"}
+            </SelectItem>
+          ))}
         </SelectContent>
       </Select>
 

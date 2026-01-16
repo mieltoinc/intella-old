@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect, useRef } from "react";
 import {
   Plus,
   Mic,
@@ -11,14 +11,10 @@ import {
   MessageSquare,
   Settings2,
   ChevronDown,
-  Sparkles,
-  Eye,
-  Brain,
-  Zap,
-  Image,
-  FileText,
   Search,
   Filter,
+  Paperclip,
+  X,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import {
@@ -26,86 +22,8 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
-
-type ModelCapability = "fast" | "vision" | "reasoning" | "image" | "pdf";
-
-interface AIModel {
-  id: string;
-  name: string;
-  provider: string;
-  icon: React.ReactNode;
-  capabilities: ModelCapability[];
-  isPro?: boolean;
-}
-
-const capabilityIcons: Record<ModelCapability, { icon: React.ReactNode; label: string; color: string }> = {
-  fast: { icon: <Zap className="w-3.5 h-3.5" />, label: "Fast", color: "text-yellow-500" },
-  vision: { icon: <Eye className="w-3.5 h-3.5" />, label: "Vision", color: "text-emerald-500" },
-  reasoning: { icon: <Brain className="w-3.5 h-3.5" />, label: "Reasoning", color: "text-purple-500" },
-  image: { icon: <Image className="w-3.5 h-3.5" />, label: "Image Gen", color: "text-pink-500" },
-  pdf: { icon: <FileText className="w-3.5 h-3.5" />, label: "PDF", color: "text-blue-500" },
-};
-
-const models: AIModel[] = [
-  // Google models
-  {
-    id: "gemini-flash",
-    name: "Gemini 3 Flash",
-    provider: "Google",
-    icon: <Sparkles className="w-4 h-4 text-pink-400" />,
-    capabilities: ["fast", "vision"],
-  },
-  {
-    id: "gemini-pro",
-    name: "Gemini 3 Pro",
-    provider: "Google",
-    icon: <Sparkles className="w-4 h-4 text-pink-400" />,
-    capabilities: ["vision", "reasoning", "pdf"],
-    isPro: true,
-  },
-  {
-    id: "nano-banana",
-    name: "Nano Banana Pro",
-    provider: "Google",
-    icon: <Sparkles className="w-4 h-4 text-pink-400" />,
-    capabilities: ["vision", "image"],
-    isPro: true,
-  },
-  // Anthropic models
-  {
-    id: "claude-sonnet",
-    name: "Claude Sonnet 4.5",
-    provider: "Anthropic",
-    icon: <span className="text-orange-400 font-bold text-xs">A\</span>,
-    capabilities: ["vision", "reasoning"],
-    isPro: true,
-  },
-  {
-    id: "claude-opus",
-    name: "Claude Opus 4",
-    provider: "Anthropic",
-    icon: <span className="text-orange-400 font-bold text-xs">A\</span>,
-    capabilities: ["vision", "reasoning", "pdf"],
-    isPro: true,
-  },
-  // OpenAI models
-  {
-    id: "gpt-5",
-    name: "GPT-5.2",
-    provider: "OpenAI",
-    icon: <span className="text-green-400 text-xs">◎</span>,
-    capabilities: ["vision", "reasoning"],
-  },
-  {
-    id: "gpt-5-instant",
-    name: "GPT-5.2 Instant",
-    provider: "OpenAI",
-    icon: <span className="text-green-400 text-xs">◎</span>,
-    capabilities: ["fast", "vision"],
-  },
-];
-
-const providerOrder = ["Google", "Anthropic", "OpenAI"];
+import { models, capabilityIcons, providerOrder, type AIModel } from "@/lib/models";
+import { filesToAttachments } from "@/utils/file.util";
 
 // Custom connector icon component matching the reference
 const ConnectorIcon = () => (
@@ -142,17 +60,46 @@ const connectors = [
 
 interface ChatInputProps {
   placeholder?: string;
-  onSend?: (message: string) => void;
+  onSend?: (message: string, modelId?: string, attachments?: Array<{ type: string; text?: string; attachments?: any[] }>) => void;
+  disabled?: boolean;
+  model?: string;
+  onModelChange?: (model: string) => void;
 }
 
 const ChatInput = ({
   placeholder = "Send message to Intella",
   onSend,
+  disabled = false,
+  model: externalModel,
+  onModelChange,
 }: ChatInputProps) => {
   const [message, setMessage] = useState("");
-  const [selectedModel, setSelectedModel] = useState<AIModel>(models[0]);
+  // Use external model if provided, otherwise use local state
+  const getInitialModel = () => {
+    if (externalModel) {
+      return models.find(m => m.id === externalModel) || models[0];
+    }
+    return models[0];
+  };
+  const [selectedModel, setSelectedModel] = useState<AIModel>(getInitialModel());
   const [modelPopoverOpen, setModelPopoverOpen] = useState(false);
   const [modelSearch, setModelSearch] = useState("");
+  const [attachments, setAttachments] = useState<File[]>([]);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  
+  // Sync with external model prop
+  useEffect(() => {
+    if (externalModel) {
+      const foundModel = models.find(m => m.id === externalModel);
+      if (foundModel && foundModel.id !== selectedModel.id) {
+        setSelectedModel(foundModel);
+      }
+    }
+  }, [externalModel]);
+
+
+  // Debug: Log when component renders
+  console.log("ChatInput render", { message, disabled, hasOnSend: !!onSend });
 
   const filteredModelsByProvider = useMemo(() => {
     const filtered = models.filter((model) =>
@@ -170,11 +117,55 @@ const ChatInput = ({
     return grouped;
   }, [modelSearch]);
 
-  const handleSend = () => {
-    if (message.trim() && onSend) {
-      onSend(message);
-      setMessage("");
+  const handleFileSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = e.target.files;
+    if (!files || files.length === 0) return;
+
+    const fileArray = Array.from(files);
+    setAttachments((prev) => [...prev, ...fileArray]);
+    
+    // Reset input
+    if (fileInputRef.current) {
+      fileInputRef.current.value = '';
     }
+  };
+
+  const handleRemoveAttachment = (index: number) => {
+    setAttachments((prev) => prev.filter((_, i) => i !== index));
+  };
+
+  const handleSend = async (e?: React.MouseEvent) => {
+    e?.preventDefault();
+    e?.stopPropagation();
+    
+    const trimmedMessage = message.trim();
+    const hasContent = trimmedMessage || attachments.length > 0;
+    
+    if (!hasContent || !onSend || disabled) return;
+
+    // Convert files to attachments
+    let attachmentContents: any[] = [];
+    if (attachments.length > 0) {
+      const attachmentData = await filesToAttachments(attachments);
+      attachmentContents.push({
+        type: 'attachment',
+        attachments: attachmentData,
+      });
+    }
+
+    // Create message contents
+    const contents: any[] = [];
+    if (trimmedMessage) {
+      contents.push({
+        type: 'text',
+        text: trimmedMessage,
+      });
+    }
+    contents.push(...attachmentContents);
+
+    onSend(trimmedMessage, selectedModel.id, contents.length > 0 ? contents : undefined);
+    setMessage("");
+    setAttachments([]);
   };
 
   return (
@@ -185,18 +176,59 @@ const ChatInput = ({
             value={message}
             onChange={(e) => setMessage(e.target.value)}
             placeholder={placeholder}
-            className="w-full bg-transparent text-foreground placeholder:text-muted-foreground resize-none outline-none text-sm leading-relaxed min-h-[44px]"
+            disabled={disabled}
+            className="w-full bg-transparent text-foreground placeholder:text-muted-foreground resize-none outline-none text-sm leading-relaxed min-h-[44px] disabled:opacity-50"
             rows={1}
             onKeyDown={(e) => {
-              if (e.key === "Enter" && !e.shiftKey) {
+              if (e.key === "Enter" && !e.shiftKey && !disabled) {
                 e.preventDefault();
                 handleSend();
               }
             }}
           />
 
+          {/* Attachments Preview */}
+          {attachments.length > 0 && (
+            <div className="flex flex-wrap gap-2 mb-2">
+              {attachments.map((file, index) => (
+                <div
+                  key={index}
+                  className="flex items-center gap-2 px-2 py-1 bg-secondary rounded-lg text-sm"
+                >
+                  <span className="text-muted-foreground truncate max-w-[200px]">
+                    {file.name}
+                  </span>
+                  <button
+                    onClick={() => handleRemoveAttachment(index)}
+                    className="text-muted-foreground hover:text-foreground"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
+
           <div className="flex items-center justify-between pt-2">
             <div className="flex items-center gap-1">
+              {/* File Upload Button */}
+              <input
+                type="file"
+                ref={fileInputRef}
+                onChange={handleFileSelect}
+                multiple
+                className="hidden"
+                accept="*/*"
+              />
+              <button
+                onClick={() => fileInputRef.current?.click()}
+                className="p-2 rounded-lg hover:bg-secondary transition-colors text-muted-foreground hover:text-foreground"
+                title="Upload files"
+                disabled={disabled}
+              >
+                <Paperclip className="w-5 h-5" />
+              </button>
+
               {/* Model Selector */}
               <Popover open={modelPopoverOpen} onOpenChange={setModelPopoverOpen}>
                 <PopoverTrigger asChild>
@@ -240,6 +272,7 @@ const ChatInput = ({
                             key={model.id}
                             onClick={() => {
                               setSelectedModel(model);
+                              onModelChange?.(model.id);
                               setModelPopoverOpen(false);
                               setModelSearch("");
                             }}
@@ -283,43 +316,6 @@ const ChatInput = ({
                 </PopoverContent>
               </Popover>
 
-              <Popover>
-                <PopoverTrigger asChild>
-                  <button className="p-2 rounded-lg hover:bg-secondary transition-colors text-muted-foreground hover:text-foreground">
-                    <Plus className="w-5 h-5" />
-                  </button>
-                </PopoverTrigger>
-                <PopoverContent
-                  align="start"
-                  className="w-56 p-2 bg-popover border-border"
-                >
-                  <div className="text-xs text-muted-foreground px-2 py-1.5">
-                    Add files and more
-                  </div>
-                  <button className="flex items-center gap-3 w-full px-2 py-2 rounded-lg hover:bg-secondary transition-colors">
-                    <div className="w-5 h-5 bg-[#F24E1E] rounded flex items-center justify-center text-white text-xs font-bold">
-                      F
-                    </div>
-                    <span className="text-sm">Add from Figma</span>
-                  </button>
-                  <button className="flex items-center gap-3 w-full px-2 py-2 rounded-lg hover:bg-secondary transition-colors">
-                    <div className="w-5 h-5 bg-[#0078D4] rounded flex items-center justify-center">
-                      <FolderOpen className="w-3 h-3 text-white" />
-                    </div>
-                    <span className="text-sm">Add from OneDrive files</span>
-                  </button>
-                  <button className="flex items-center gap-3 w-full px-2 py-2 rounded-lg hover:bg-secondary transition-colors">
-                    <div className="w-5 h-5 bg-[#FBBC04] rounded flex items-center justify-center">
-                      <FolderOpen className="w-3 h-3 text-white" />
-                    </div>
-                    <span className="text-sm">Add from Google Drive files</span>
-                  </button>
-                  <button className="flex items-center gap-3 w-full px-2 py-2 rounded-lg hover:bg-secondary transition-colors">
-                    <Plus className="w-5 h-5 text-muted-foreground" />
-                    <span className="text-sm">Add from local files</span>
-                  </button>
-                </PopoverContent>
-              </Popover>
 
               <Popover>
                 <PopoverTrigger asChild>
@@ -369,16 +365,20 @@ const ChatInput = ({
             </div>
 
             <div className="flex items-center gap-2">
-              <button className="p-2 rounded-lg hover:bg-secondary transition-colors text-muted-foreground hover:text-foreground">
+              <button onClick={()=>alert("test")} type="button" className="p-2 rounded-lg hover:bg-secondary transition-colors text-muted-foreground hover:text-foreground">
                 <Mic className="w-5 h-5" />
               </button>
               <button
-                onClick={handleSend}
+                type="button"
+                onClick={(e) => {
+                  handleSend(e);
+                }}
+                disabled={disabled || (!message.trim() && attachments.length === 0)}
                 className={cn(
-                  "p-2 rounded-full transition-all duration-200",
-                  message.trim()
-                    ? "bg-primary text-primary-foreground hover:opacity-90"
-                    : "bg-secondary text-muted-foreground"
+                  "p-2 rounded-full transition-all duration-200 relative z-10",
+                  (message.trim() || attachments.length > 0) && !disabled
+                    ? "bg-primary text-primary-foreground hover:opacity-90 cursor-pointer"
+                    : "bg-secondary text-muted-foreground opacity-50 cursor-not-allowed"
                 )}
               >
                 <ArrowUp className="w-5 h-5" />
