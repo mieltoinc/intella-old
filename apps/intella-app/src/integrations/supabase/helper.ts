@@ -2,6 +2,9 @@ import { supabase } from "./client";
 
 import { Provider, User } from "@supabase/supabase-js";
 
+const BASE_URL = import.meta.env.VITE_PUBLIC_APP_URL ?? window.location.origin;
+
+console.log('BASE_URL', BASE_URL)
 export const supabaseHelper = {
     // Sign up with email and password
     signUp: async (email: string, password: string) => {
@@ -25,10 +28,11 @@ export const supabaseHelper = {
     signInWithOAuth: async (provider: Provider) => {
       console.log(provider)
       console.log(window.location.origin, '/auth/callback')
+      console.log('BASE_URL', BASE_URL)
       const { data, error } = await supabase.auth.signInWithOAuth({
         provider,
         options: {
-          redirectTo: `${window.location.origin}/auth/callback`
+          redirectTo: `${BASE_URL}/auth/callback`
         }
       })
       return { data, error }
@@ -77,6 +81,14 @@ export const supabaseHelper = {
     // Listen to auth changes
     onAuthStateChange: (callback: (event: string, session: any) => void) => {
       return supabase.auth.onAuthStateChange(callback)
+    },
+
+    // Update user profile/metadata
+    updateProfile: async (metadata: Record<string, any>) => {
+      const { data, error } = await supabase.auth.updateUser({
+        data: metadata
+      })
+      return { data, error }
     }
   }
 
@@ -91,5 +103,6 @@ let avatarUrl = user.user_metadata?.avatar_url ?? user.user_metadata?.picture;
     shortName: shortName,
     email: user.email,
     avatar_url: avatarUrl,
+    metadata: user.user_metadata,
   }
 }

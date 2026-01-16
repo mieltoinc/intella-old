@@ -107,9 +107,19 @@ export const AuthProvider = ({ children, auth }: { children: ReactNode, auth?: A
                     avatar_url: supabaseUser?.user_metadata.avatar_url ?? supabaseUser?.user_metadata.picture,
                 }
                 
+            },
+            updateProfile: async (metadata: Record<string, any>) => {
+                const updateResponse = await supabaseHelper.updateProfile(metadata);
+                if (updateResponse.error) {
+                    throw updateResponse.error;
+                }
+                // Update local user state with new metadata
+                if (updateResponse.data.user) {
+                    setUser(updateResponse.data.user);
+                }
             }
         }),
-        [auth, navigate]
+        [auth, navigate, user]
     );
 
     const value = {

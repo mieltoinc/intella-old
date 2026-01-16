@@ -13,6 +13,7 @@ import {
   PanelLeftClose,
   PanelLeft,
   ListTodo,
+  MessagesSquare
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -27,14 +28,10 @@ const Sidebar = ({ isCollapsed, onToggle }: SidebarProps) => {
   const location = useLocation();
 
   const mainNav = [
-    { icon: PenSquare, label: "New task", path: "/" },
+    { icon: PenSquare, label: "New chat", path: "/" },
+    // { icon: MessagesSquare, label: "Chats", path: "/chats" },
     { icon: Search, label: "Search", path: "/search" },
-    { icon: Library, label: "Library", path: "/tasks" },
-  ];
-
-  const projects = [
-    { name: "Market Research Analysis", icon: "⚡" },
-    { name: "Q4 Planning Report", icon: "📊" },
+    { icon: Library, label: "Library", path: "/library" },
   ];
 
   return (
@@ -75,7 +72,7 @@ const Sidebar = ({ isCollapsed, onToggle }: SidebarProps) => {
           </button>
         ))}
 
-        {/* Projects Section */}
+        {/* Projects Section 
         {!isCollapsed && (
           <div className="pt-6">
             <button
@@ -107,31 +104,32 @@ const Sidebar = ({ isCollapsed, onToggle }: SidebarProps) => {
             )}
           </div>
         )}
+          */}
 
-        {/* All Tasks */}
+        {/* All Chats */}
         {!isCollapsed && (
           <div className="pt-4">
             <button
-              onClick={() => navigate("/tasks")}
-              className={cn("nav-item w-full text-sm", location.pathname === "/tasks" && "nav-item-active")}
+              onClick={() => navigate("/chats")}
+              className={cn("nav-item w-full text-sm", location.pathname === "/chats" && "nav-item-active")}
             >
-              <ListTodo className="w-4 h-4" />
-              <span>All tasks</span>
+              <MessagesSquare className="w-4 h-4" />
+              <span>All chats</span>
             </button>
 
             <button
-              onClick={() => setExpandedSection(expandedSection === "tasks" ? null : "tasks")}
+              onClick={() => setExpandedSection(expandedSection === "chats" ? null : "chats")}
               className="flex items-center gap-1 px-3 py-1.5 text-xs font-medium text-muted-foreground hover:text-sidebar-foreground transition-colors"
             >
               <ChevronDown
-                className={cn("w-3.5 h-3.5 transition-transform", expandedSection === "tasks" && "rotate-180")}
+                className={cn("w-3.5 h-3.5 transition-transform", expandedSection === "chats" && "rotate-180")}
               />
               <span>Recent</span>
             </button>
 
-            {expandedSection === "tasks" && (
+            {expandedSection === "chats" && (
               <div className="mt-1 space-y-0.5 animate-fade-in">
-                <button onClick={() => navigate("/task/1")} className="nav-item w-full text-sm">
+                <button onClick={() => navigate("/chat/1")} className="nav-item w-full text-sm">
                   <Zap className="w-4 h-4 text-amber-400" />
                   <span className="truncate">Fact vs Entity-Based Memories</span>
                 </button>

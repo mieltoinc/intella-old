@@ -1,0 +1,863 @@
+{
+  "id": "d02c0496-192e-4bc8-b645-4975be96a381",
+  "prevId": "00000000-0000-0000-0000-000000000000",
+  "version": "7",
+  "dialect": "postgresql",
+  "tables": {
+    "public.agent_configs": {
+      "name": "agent_configs",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "varchar(255)",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "generate_prefix_obj_id('agc')"
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "agent_id": {
+          "name": "agent_id",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "model_id": {
+          "name": "model_id",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "provider": {
+          "name": "provider",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "is_default": {
+          "name": "is_default",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false,
+          "default": false
+        },
+        "config": {
+          "name": "config",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'{}'::jsonb"
+        },
+        "metadata": {
+          "name": "metadata",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'{}'::jsonb"
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "idx_agent_configs_user_id": {
+          "name": "idx_agent_configs_user_id",
+          "columns": [
+            "user_id"
+          ],
+          "isUnique": false,
+          "isPrimary": false,
+          "isNotNull": false,
+          "condition": null,
+          "order": null,
+          "nulls": null
+        },
+        "idx_agent_configs_metadata": {
+          "name": "idx_agent_configs_metadata",
+          "columns": [
+            "metadata"
+          ],
+          "isUnique": false,
+          "isPrimary": false,
+          "isNotNull": false,
+          "condition": null,
+          "order": null,
+          "nulls": null,
+          "indexType": "gin"
+        },
+        "idx_agent_configs_config": {
+          "name": "idx_agent_configs_config",
+          "columns": [
+            "config"
+          ],
+          "isUnique": false,
+          "isPrimary": false,
+          "isNotNull": false,
+          "condition": null,
+          "order": null,
+          "nulls": null,
+          "indexType": "gin"
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.files": {
+      "name": "files",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "varchar(255)",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "generate_prefix_obj_id('file')"
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "session_id": {
+          "name": "session_id",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "segment_id": {
+          "name": "segment_id",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "file_name": {
+          "name": "file_name",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "content": {
+          "name": "content",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "uri": {
+          "name": "uri",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "file_path": {
+          "name": "file_path",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "file_type": {
+          "name": "file_type",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "mime_type": {
+          "name": "mime_type",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "size": {
+          "name": "size",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "checksum": {
+          "name": "checksum",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "source": {
+          "name": "source",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "file_data": {
+          "name": "file_data",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'{}'::jsonb"
+        },
+        "metadata": {
+          "name": "metadata",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'{}'::jsonb"
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "idx_files_user_id": {
+          "name": "idx_files_user_id",
+          "columns": [
+            "user_id"
+          ],
+          "isUnique": false,
+          "isPrimary": false,
+          "isNotNull": false,
+          "condition": null,
+          "order": null,
+          "nulls": null
+        },
+        "idx_files_session_id": {
+          "name": "idx_files_session_id",
+          "columns": [
+            "session_id"
+          ],
+          "isUnique": false,
+          "isPrimary": false,
+          "isNotNull": false,
+          "condition": null,
+          "order": null,
+          "nulls": null
+        },
+        "idx_files_segment_id": {
+          "name": "idx_files_segment_id",
+          "columns": [
+            "segment_id"
+          ],
+          "isUnique": false,
+          "isPrimary": false,
+          "isNotNull": false,
+          "condition": null,
+          "order": null,
+          "nulls": null
+        },
+        "idx_files_metadata": {
+          "name": "idx_files_metadata",
+          "columns": [
+            "metadata"
+          ],
+          "isUnique": false,
+          "isPrimary": false,
+          "isNotNull": false,
+          "condition": null,
+          "order": null,
+          "nulls": null,
+          "indexType": "gin"
+        }
+      },
+      "foreignKeys": {
+        "files_session_id_fk": {
+          "name": "files_session_id_fk",
+          "tableFrom": "files",
+          "tableTo": "sessions",
+          "columnsFrom": [
+            "session_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "files_segment_id_fk": {
+          "name": "files_segment_id_fk",
+          "tableFrom": "files",
+          "tableTo": "segments",
+          "columnsFrom": [
+            "segment_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.sessions": {
+      "name": "sessions",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "varchar(255)",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "generate_prefix_obj_id('sess')"
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "title": {
+          "name": "title",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "slug": {
+          "name": "slug",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "summary": {
+          "name": "summary",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "type": {
+          "name": "type",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "status": {
+          "name": "status",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "agent_id": {
+          "name": "agent_id",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "model_id": {
+          "name": "model_id",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "cost": {
+          "name": "cost",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'{}'::jsonb"
+        },
+        "metadata": {
+          "name": "metadata",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'{}'::jsonb"
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "idx_sessions_user_id": {
+          "name": "idx_sessions_user_id",
+          "columns": [
+            "user_id"
+          ],
+          "isUnique": false,
+          "isPrimary": false,
+          "isNotNull": false,
+          "condition": null,
+          "order": null,
+          "nulls": null
+        },
+        "idx_sessions_metadata": {
+          "name": "idx_sessions_metadata",
+          "columns": [
+            "metadata"
+          ],
+          "isUnique": false,
+          "isPrimary": false,
+          "isNotNull": false,
+          "condition": null,
+          "order": null,
+          "nulls": null,
+          "indexType": "gin"
+        },
+        "idx_sessions_cost": {
+          "name": "idx_sessions_cost",
+          "columns": [
+            "cost"
+          ],
+          "isUnique": false,
+          "isPrimary": false,
+          "isNotNull": false,
+          "condition": null,
+          "order": null,
+          "nulls": null,
+          "indexType": "gin"
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.segments": {
+      "name": "segments",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "varchar(255)",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "generate_prefix_obj_id('seg')"
+        },
+        "session_id": {
+          "name": "session_id",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "parent_id": {
+          "name": "parent_id",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "mode": {
+          "name": "mode",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "type": {
+          "name": "type",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "status": {
+          "name": "status",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "sender_id": {
+          "name": "sender_id",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "sender_type": {
+          "name": "sender_type",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "content": {
+          "name": "content",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "checksum": {
+          "name": "checksum",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "agent_id": {
+          "name": "agent_id",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "model_id": {
+          "name": "model_id",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "segment_data": {
+          "name": "segment_data",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'{}'::jsonb"
+        },
+        "attachments": {
+          "name": "attachments",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'{}'::jsonb"
+        },
+        "cost": {
+          "name": "cost",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'{}'::jsonb"
+        },
+        "metadata": {
+          "name": "metadata",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'{}'::jsonb"
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "idx_segments_session_id": {
+          "name": "idx_segments_session_id",
+          "columns": [
+            "session_id"
+          ],
+          "isUnique": false,
+          "isPrimary": false,
+          "isNotNull": false,
+          "condition": null,
+          "order": null,
+          "nulls": null
+        },
+        "idx_segments_parent_id": {
+          "name": "idx_segments_parent_id",
+          "columns": [
+            "parent_id"
+          ],
+          "isUnique": false,
+          "isPrimary": false,
+          "isNotNull": false,
+          "condition": null,
+          "order": null,
+          "nulls": null
+        },
+        "idx_segments_metadata": {
+          "name": "idx_segments_metadata",
+          "columns": [
+            "metadata"
+          ],
+          "isUnique": false,
+          "isPrimary": false,
+          "isNotNull": false,
+          "condition": null,
+          "order": null,
+          "nulls": null,
+          "indexType": "gin"
+        },
+        "idx_segments_cost": {
+          "name": "idx_segments_cost",
+          "columns": [
+            "cost"
+          ],
+          "isUnique": false,
+          "isPrimary": false,
+          "isNotNull": false,
+          "condition": null,
+          "order": null,
+          "nulls": null,
+          "indexType": "gin"
+        }
+      },
+      "foreignKeys": {
+        "segments_session_id_fk": {
+          "name": "segments_session_id_fk",
+          "tableFrom": "segments",
+          "tableTo": "sessions",
+          "columnsFrom": [
+            "session_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "segments_parent_id_fk": {
+          "name": "segments_parent_id_fk",
+          "tableFrom": "segments",
+          "tableTo": "segments",
+          "columnsFrom": [
+            "parent_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.sandboxes": {
+      "name": "sandboxes",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "varchar(255)",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "generate_prefix_obj_id('sbx')"
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "session_id": {
+          "name": "session_id",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "sandbox_id": {
+          "name": "sandbox_id",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "provider": {
+          "name": "provider",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "status": {
+          "name": "status",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "template_id": {
+          "name": "template_id",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "config": {
+          "name": "config",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'{}'::jsonb"
+        },
+        "metadata": {
+          "name": "metadata",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'{}'::jsonb"
+        },
+        "cost": {
+          "name": "cost",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'{}'::jsonb"
+        },
+        "connection_data": {
+          "name": "connection_data",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'{}'::jsonb"
+        },
+        "last_activity_at": {
+          "name": "last_activity_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "terminated_at": {
+          "name": "terminated_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "idx_sandboxes_user_id": {
+          "name": "idx_sandboxes_user_id",
+          "columns": [
+            "user_id"
+          ],
+          "isUnique": false,
+          "isPrimary": false,
+          "isNotNull": false,
+          "condition": null,
+          "order": null,
+          "nulls": null
+        },
+        "idx_sandboxes_session_id": {
+          "name": "idx_sandboxes_session_id",
+          "columns": [
+            "session_id"
+          ],
+          "isUnique": false,
+          "isPrimary": false,
+          "isNotNull": false,
+          "condition": null,
+          "order": null,
+          "nulls": null
+        },
+        "idx_sandboxes_metadata": {
+          "name": "idx_sandboxes_metadata",
+          "columns": [
+            "metadata"
+          ],
+          "isUnique": false,
+          "isPrimary": false,
+          "isNotNull": false,
+          "condition": null,
+          "order": null,
+          "nulls": null,
+          "indexType": "gin"
+        },
+        "idx_sandboxes_cost": {
+          "name": "idx_sandboxes_cost",
+          "columns": [
+            "cost"
+          ],
+          "isUnique": false,
+          "isPrimary": false,
+          "isNotNull": false,
+          "condition": null,
+          "order": null,
+          "nulls": null,
+          "indexType": "gin"
+        },
+        "idx_sandboxes_connection_data": {
+          "name": "idx_sandboxes_connection_data",
+          "columns": [
+            "connection_data"
+          ],
+          "isUnique": false,
+          "isPrimary": false,
+          "isNotNull": false,
+          "condition": null,
+          "order": null,
+          "nulls": null,
+          "indexType": "gin"
+        }
+      },
+      "foreignKeys": {
+        "sandboxes_session_id_fk": {
+          "name": "sandboxes_session_id_fk",
+          "tableFrom": "sandboxes",
+          "tableTo": "sessions",
+          "columnsFrom": [
+            "session_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    }
+  },
+  "enums": {},
+  "schemas": {},
+  "views": {},
+  "sequences": {},
+  "roles": {},
+  "policies": {},
+  "_meta": {
+    "columns": {},
+    "schemas": {},
+    "tables": {}
+  }
+}

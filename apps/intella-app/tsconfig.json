@@ -4,7 +4,9 @@
   "compilerOptions": {
     "baseUrl": ".",
     "paths": {
-      "@/*": ["./src/*"]
+      "@/*": ["./src/*"],
+      "@/integrations/*": ["./src/integrations/*"],
+
     },
     "noImplicitAny": false,
     "noUnusedParameters": false,

@@ -1,11 +1,16 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Sidebar from "@/components/Sidebar";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Progress } from "@/components/ui/progress";
-import { Zap, TrendingUp, Calendar, Clock } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Zap, TrendingUp, Calendar, Clock, Loader2 } from "lucide-react";
+import { useAuth } from "@/contexts/AuthContext";
+import { getProfileFromUser } from "@/integrations/supabase/helper";
+import { useToast } from "@/hooks/use-toast";
+import { sendChatMessage } from "@/integrations/mielto";
 
 const settingsNav = [
   { id: "general", label: "General" },
@@ -34,15 +39,133 @@ const usageData = {
 };
 
 const Settings = () => {
+  const { user, updateProfile } = useAuth();
+  const { toast } = useToast();
+
+  if (!user) {
+    return <div>Loading...</div>;
+  }
+
+  const profile = getProfileFromUser(user);
+
   const [activeSection, setActiveSection] = useState("general");
-  const [fullName, setFullName] = useState("Oyetoke Tobiloba");
-  const [nickname, setNickname] = useState("Tobiloba");
-  const [workFunction, setWorkFunction] = useState("");
-  const [preferences, setPreferences] = useState("");
-  const [responseNotifications, setResponseNotifications] = useState(false);
-  const [emailNotifications, setEmailNotifications] = useState(false);
+  const [fullName, setFullName] = useState(profile.name || "");
+  const [nickname, setNickname] = useState(profile.metadata?.nickname || "");
+  const [workFunction, setWorkFunction] = useState(profile.metadata?.work_function || "");
+  const [preferences, setPreferences] = useState(profile.metadata?.preferences || "");
+  const [responseNotifications, setResponseNotifications] = useState(profile.metadata?.notifications?.response || false);
+  const [emailNotifications, setEmailNotifications] = useState(profile.metadata?.notifications?.email || false);
   const [colorMode, setColorMode] = useState<"light" | "dark" | "system">("dark");
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
+
+  // Update form values when user changes
+  useEffect(() => {
+    if (user) {
+      const updatedProfile = getProfileFromUser(user);
+      setFullName(updatedProfile.name || "");
+      setNickname(updatedProfile.metadata?.nickname || "");
+      setWorkFunction(updatedProfile.metadata?.work_function || "");
+      setPreferences(updatedProfile.metadata?.preferences || "");
+      setResponseNotifications(updatedProfile.metadata?.notifications?.response || false);
+      setEmailNotifications(updatedProfile.metadata?.notifications?.email || false);
+    }
+  }, [user]);
+
+  const handleSaveProfile = async () => {
+    if (!user) return;
+
+    setIsSaving(true);
+    try {
+      // Store original values to check if they changed
+      const originalNickname = profile.metadata?.nickname || "";
+      const originalPreferences = profile.metadata?.preferences || "";
+      const originalWorkFunction = profile.metadata?.work_function || "";
+      const nicknameChanged = originalNickname !== nickname;
+      const preferencesChanged = originalPreferences !== preferences;
+      const workFunctionChanged = originalWorkFunction !== workFunction;
+
+      // Preserve existing metadata and update only the fields we're changing
+      const existingMetadata = user.user_metadata || {};
+      const updatedMetadata = {
+        ...existingMetadata,
+        name: fullName,
+        full_name: fullName,
+        nickname: nickname,
+        work_function: workFunction,
+        preferences: preferences,
+        notifications: {
+          response: responseNotifications,
+          email: emailNotifications,
+        },
+      };
+
+      await updateProfile(updatedMetadata);
+
+      // If nickname changed and new nickname is not empty, send message to completions endpoint
+      if (nicknameChanged && nickname.trim()) {
+        try {
+          await sendChatMessage(
+            `My preferred nickname is "${nickname}". Please use this name when addressing me in future conversations.`,
+            {
+              userId: user.id,
+              enableMemories: true,
+            }
+          );
+        } catch (error) {
+          // Log error but don't fail the profile update
+          console.error("Failed to send nickname update to completions endpoint:", error);
+        }
+      }
+
+      // If preferences changed and new preferences are not empty, send message to completions endpoint
+      if (preferencesChanged && preferences.trim()) {
+        try {
+          await sendChatMessage(
+            `My personal preferences are: ${preferences}. Please consider these preferences in all future responses.`,
+            {
+              userId: user.id,
+              enableMemories: true,
+            }
+          );
+        } catch (error) {
+          // Log error but don't fail the profile update
+          console.error("Failed to send preferences update to completions endpoint:", error);
+        }
+      }
+
+      // If work function changed and new work function is not empty, send message to completions endpoint
+      if (workFunctionChanged && workFunction.trim()) {
+        try {
+          await sendChatMessage(
+            `My work function is ${workFunction}. Please consider this context when providing responses and suggestions.`,
+            {
+              userId: user.id,
+              enableMemories: true,
+            }
+          );
+        } catch (error) {
+          // Log error but don't fail the profile update
+          console.error("Failed to send work function update to completions endpoint:", error);
+        }
+      }
+
+      toast({
+        title: "Profile updated",
+        description: "Your profile settings have been saved successfully.",
+      });
+    } catch (error: any) {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to update profile. Please try again.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+
 
   const initials = fullName
     .split(" ")
@@ -86,7 +209,23 @@ const Settings = () => {
                 <>
                   {/* Profile Section */}
                   <section>
-                    <h2 className="font-body text-lg font-medium text-foreground mb-6">Profile</h2>
+                    <div className="flex items-center justify-between mb-6">
+                      <h2 className="font-body text-lg font-medium text-foreground">Profile</h2>
+                      <Button
+                        onClick={handleSaveProfile}
+                        disabled={isSaving}
+                        className="bg-cyan hover:bg-cyan/90 text-white"
+                      >
+                        {isSaving ? (
+                          <>
+                            <Loader2 className="w-4 h-4 animate-spin" />
+                            Saving...
+                          </>
+                        ) : (
+                          "Save Changes"
+                        )}
+                      </Button>
+                    </div>
 
                     <div className="grid grid-cols-2 gap-6 mb-6">
                       <div>
